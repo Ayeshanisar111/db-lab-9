@@ -1,0 +1,199 @@
+#include <iostream>
+using namespace std;
+
+class Player {
+public:
+    int playerID;
+    int score;
+    Player* next;
+
+    Player(int id, int s) {
+        playerID = id;
+        score = s;
+        next = NULL;
+    }
+};
+
+class Game {
+private:
+    Player* head;
+    Player* current;
+
+public:
+    Game() {
+        head = NULL;
+        current = NULL;
+    }
+
+    void addPlayer(int id, int score) {
+        Player* newPlayer = new Player(id, score);
+
+        if (head == NULL) {
+            head = newPlayer;
+            newPlayer->next = head;
+            current = head;
+            return;
+        }
+
+        Player* temp = head;
+
+        while (temp->next != head) {
+            temp = temp->next;
+        }
+
+        temp->next = newPlayer;
+        newPlayer->next = head;
+
+        cout << "Player " << id << " added" << endl;
+    }
+
+    void displayPlayers() {
+        if (head == NULL) {
+            cout << "No players in the game" << endl;
+            return;
+        }
+
+        Player* temp = head;
+
+        cout << "\nPlayers in Game:\n";
+
+        do {
+            cout << "Player ID: " << temp->playerID
+                << " | Score: " << temp->score << endl;
+
+            temp = temp->next;
+
+        } while (temp != head);
+    }
+
+    void nextTurn() {
+        if (current == NULL) {
+            cout << "No players available" << endl;
+            return;
+        }
+
+        cout << "Current Turn: Player " << current->playerID << endl;
+
+        current = current->next;
+    }
+
+    void skipPlayer() {
+        if (current == NULL) {
+            cout << "No players available" << endl;
+            return;
+        }
+
+        cout << "Skipping Player " << current->playerID << endl;
+
+        current = current->next;
+
+        cout << "Next Turn: Player " << current->playerID << endl;
+
+        current = current->next;
+    }
+
+    void removePlayer(int id) {
+        if (head == NULL) {
+            cout << "No players to remove" << endl;
+            return;
+        }
+
+        Player* temp = head;
+        Player* prev = NULL;
+
+        if (head->playerID == id && head->next == head) {
+            cout << "Player " << id << " removed" << endl;
+            delete head;
+            head = NULL;
+            current = NULL;
+            return;
+        }
+
+        if (head->playerID == id) {
+            Player* last = head;
+
+            while (last->next != head) {
+                last = last->next;
+            }
+
+            head = head->next;
+            last->next = head;
+
+            if (current == temp) {
+                current = head;
+            }
+
+            cout << "Player " << id << " removed" << endl;
+
+            delete temp;
+            return;
+        }
+
+        do {
+            prev = temp;
+            temp = temp->next;
+
+        } while (temp != head && temp->playerID != id);
+
+        if (temp->playerID != id) {
+            cout << "Player not found" << endl;
+            return;
+        }
+
+        prev->next = temp->next;
+
+        if (current == temp) {
+            current = temp->next;
+        }
+
+        cout << "Player " << id << " removed" << endl;
+
+        delete temp;
+    }
+
+    void checkWinner() {
+        if (head != NULL && head->next == head) {
+            cout << "\nWinner is Player "
+                << head->playerID
+                << " with Score "
+                << head->score << endl;
+        }
+    }
+};
+
+int main() {
+    Game game;
+
+    game.addPlayer(1, 50);
+    game.addPlayer(2, 40);
+    game.addPlayer(3, 70);
+    game.addPlayer(4, 60);
+
+    game.displayPlayers();
+
+    cout << endl;
+    game.nextTurn();
+    game.nextTurn();
+
+    cout << endl;
+    game.skipPlayer();
+
+    cout << endl;
+    game.removePlayer(2);
+
+    game.displayPlayers();
+
+    cout << endl;
+    game.removePlayer(3);
+
+    game.displayPlayers();
+
+    cout << endl;
+    game.removePlayer(4);
+
+    game.displayPlayers();
+
+    game.checkWinner();
+
+    return 0;
+}

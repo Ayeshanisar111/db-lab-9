@@ -1,0 +1,204 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Song {
+public:
+    int songID;
+    string songName;
+    float duration;
+    Song* next;
+    Song* prev;
+
+    Song(int id, string name, float time) {
+        songID = id;
+        songName = name;
+        duration = time;
+        next = NULL;
+        prev = NULL;
+    }
+};
+
+class Playlist {
+private:
+    Song* head;
+    Song* tail;
+    Song* current;
+
+public:
+    Playlist() {
+        head = NULL;
+        tail = NULL;
+        current = NULL;
+    }
+
+    void addSong(int id, string name, float time) {
+        Song* newSong = new Song(id, name, time);
+
+        if (head == NULL) {
+            head = tail = current = newSong;
+            return;
+        }
+
+        tail->next = newSong;
+        newSong->prev = tail;
+        tail = newSong;
+    }
+
+    void deleteSong(string name) {
+        if (head == NULL) {
+            cout << "Playlist is empty" << endl;
+            return;
+        }
+
+        Song* temp = head;
+
+        while (temp != NULL && temp->songName != name) {
+            temp = temp->next;
+        }
+
+        if (temp == NULL) {
+            cout << "Song not found" << endl;
+            return;
+        }
+
+        if (temp == head) {
+            head = head->next;
+
+            if (head != NULL) {
+                head->prev = NULL;
+            }
+        }
+        else if (temp == tail) {
+            tail = tail->prev;
+            tail->next = NULL;
+        }
+        else {
+            temp->prev->next = temp->next;
+            temp->next->prev = temp->prev;
+        }
+
+        if (current == temp) {
+            current = head;
+        }
+
+        delete temp;
+
+        cout << "Song deleted successfully" << endl;
+    }
+
+    void playNext() {
+        if (current == NULL) {
+            cout << "Playlist is empty" << endl;
+            return;
+        }
+
+        if (current->next == NULL) {
+            cout << "This is the last song" << endl;
+            return;
+        }
+
+        current = current->next;
+
+        cout << "Now Playing: " << current->songName << endl;
+    }
+
+    void playPrevious() {
+        if (current == NULL) {
+            cout << "Playlist is empty" << endl;
+            return;
+        }
+
+        if (current->prev == NULL) {
+            cout << "This is the first song" << endl;
+            return;
+        }
+
+        current = current->prev;
+
+        cout << "Now Playing: " << current->songName << endl;
+    }
+
+    void reversePlaylist() {
+        if (head == NULL) {
+            cout << "Playlist is empty" << endl;
+            return;
+        }
+
+        Song* temp = NULL;
+        Song* currentNode = head;
+
+        while (currentNode != NULL) {
+            temp = currentNode->prev;
+            currentNode->prev = currentNode->next;
+            currentNode->next = temp;
+            currentNode = currentNode->prev;
+        }
+
+        temp = head;
+        head = tail;
+        tail = temp;
+
+        current = head;
+
+        cout << "Playlist reversed successfully" << endl;
+    }
+
+    void displayPlaylist() {
+        if (head == NULL) {
+            cout << "Playlist is empty" << endl;
+            return;
+        }
+
+        Song* temp = head;
+
+        cout << "\nPlaylist:\n";
+
+        while (temp != NULL) {
+            cout << "ID: " << temp->songID
+                << " | Name: " << temp->songName
+                << " | Duration: " << temp->duration << " mins"
+                << endl;
+
+            temp = temp->next;
+        }
+    }
+
+    void currentSong() {
+        if (current != NULL) {
+            cout << "\nCurrent Song: " << current->songName << endl;
+        }
+    }
+};
+
+int main() {
+    Playlist playlist;
+
+    playlist.addSong(1, "Shape of You", 4.2);
+    playlist.addSong(2, "Blinding Lights", 3.5);
+    playlist.addSong(3, "Perfect", 4.8);
+    playlist.addSong(4, "Believer", 3.9);
+
+    playlist.displayPlaylist();
+
+    playlist.currentSong();
+
+    cout << endl;
+    playlist.playNext();
+
+    playlist.playNext();
+
+    playlist.playPrevious();
+
+    cout << endl;
+    playlist.deleteSong("Perfect");
+
+    playlist.displayPlaylist();
+
+    cout << endl;
+    playlist.reversePlaylist();
+
+    playlist.displayPlaylist();
+
+    return 0;
+}
